@@ -577,52 +577,7 @@ namespace _ATX1
                         Log.Info("#########################################################################################");
                     }
 
-                    break;
-
-                case "loop_ft":
-
-                    int loop = 0;
-                    bool failedResult = false;
-
-                    while (loop < 1 && failedResult == false)
-                    {
-                        loop += 1;
-
-                        try
-                        {
-                            Log.Info("########################################################################################");
-                            //Log.Info($"Starting FT loop for MPDU ATX1 Fab B ...  Loop = {loop}");
-                            Log.Info($"Starting FT for ATX1 Fab B ...");
-
-                            Bin = pdb1.atx1ft();
-
-                            if (Bin != PassBin)
-                            {
-                                throw new Exception($"Test failed with Bin : {Bin}");
-                            }
-                            Log.Info("#########################################################################################");
-                            Log.Info("\n");
-                            Log.Info("\n");
-                            Log.Info("\n");
-                            Thread.Sleep(3000);// sleep for 3s 
-
-                        }
-                        catch (Exception ex)
-                        {
-                            failedResult = true;
-                            Log.Error("Disaster : Test failed. " + ex.Message);
-                            Log.Info("#########################################################################################");
-                        }
-
-                    }
-
-                    if (!failedResult)
-                    {
-                        Log.Info($"Bagus - FT for MPDU ATX1 Fab B Completed");
-                    }
-
-
-                    break;
+                    break;               
 
 
                 case "fan_tach":
