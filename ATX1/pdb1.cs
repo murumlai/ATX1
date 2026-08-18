@@ -543,7 +543,7 @@ namespace FT
             DIOState[] ADMMapping = new DIOState[6] { DIOState.LOW, DIOState.LOW, DIOState.LOW,
                                                       DIOState.LOW,DIOState.LOW,DIOState.LOW};
 
-            var auxChannels = new string[2] { "0", "1" }; // 0,1 = 12V
+            var auxChannels = new string[1] { "0" }; // 0 = 12V
 
             for (int j = 0; j < 6; j++)
             {
@@ -554,19 +554,15 @@ namespace FT
 
             try
             {
-                for (int k = 0; k < auxChannels.Length; k++)
+                var DVM = 0.00;
+
+                DVM = STDIO.ReadCalculatedDVM(auxChannels[0]);
+
+                Log.Info("DVM for Channel " + $"{auxChannels[0]}" + " is : " + DVM);
+
+                if (DVM > expectedVolt + toleranceV || DVM < expectedVolt - toleranceV)
                 {
-                    var DVM = 0.00;
-
-                    DVM = STDIO.ReadCalculatedDVM(auxChannels[k]);
-
-                    Log.Info("DVM for Channel " + $"{auxChannels[k]}" + " is : " + DVM);
-
-                    if (DVM > expectedVolt + toleranceV || DVM < expectedVolt - toleranceV)
-                    {
-                        throw new Exception($"DVM for channel {auxChannels[k]} failed." + " Expected : " + expectedVolt + " Current -> " + DVM);
-                    }
-
+                    throw new Exception($"DVM for channel {auxChannels[0]} failed." + " Expected : " + expectedVolt + " Current -> " + DVM);
                 }
 
             }
@@ -825,6 +821,28 @@ namespace FT
             obj.EndTest(true);
             Log.Info("======================================================================");
 
+            Log.Info("Commencing Tests for Non-ATX Mode of MPDU ATX1 Fab B ...");
+            #region Non-ATX Mode
+
+
+
+            #endregion Non-ATX Mode            
+
+
+            Log.Info("Starting Tests for ATX Mode of MPDU ATX1 Fab B ...");
+            #region ATX-MODE
+
+
+
+
+
+
+
+            #endregion ATX-MODE
+
+
+
+
             #region PS_ON Test
             obj.StartTest("GPIO test - enable or disable PS_ON");
             Log.Info("Starting DVM test for GPIO controlled PS_ON Signal -> Disabled");
@@ -835,7 +853,8 @@ namespace FT
             Log.Info("Reading 20V output to verify PS_ON is disabled");
             try
             {
-                //todo : create 12v test for pson
+                Log.Info("Reading 12V AUX output to verify output is disabled");
+                read_12vAUX(0.0);
             }
             catch (Exception ex)
             {
@@ -859,7 +878,8 @@ namespace FT
             Log.Info("Reading 20V output to verify PS_ON is enabled");
             try
             {
-                //todo : create 12v test for pson
+                Log.Info("Reading 12V AUX output to verify output is enabled");
+                read_12vAUX(12.0);
             }
             catch (Exception ex)
             {
@@ -877,8 +897,7 @@ namespace FT
             #endregion PS_ON Test           
 
             #region 12V_AUX_test
-            obj.StartTest("GPIO test - enable or disable 20V");
-            // Setting GPIO to read 20V output
+            obj.StartTest("GPIO test - enable or disable 12V AUX");
             Log.Info("Starting DVM test for GPIO-based 12V AUX connectors - disabled");
             gpio_en = new bool[9] { true, true, true, true, true, false, false, false, false };
             setGPIO(gpio_en);
