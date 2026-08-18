@@ -54,19 +54,36 @@ ATX1.exe <test_name>
 |---------|-------------|
 | `readblt` | Read BLT EEPROM and verify against `ATX1_BLT.ini` |
 | `writeblt` | Write BLT EEPROM from `ATX1_BLT.ini` |
-| `vidpid` | Program MCP2210 USB VID/PID to Intel values (`8087/0BE1`) |
-| `pson` | Test GPIO-controlled PS_ON signal (enable/disable 20V output) |
+| `vidpid` | Program MCP2210 USB VID/PID to Intel values (`8087/0BE3`) |
 | `pwrok_aux` | DVM test for 12V Aux and PWR_OK signals on 2x2 connectors |
-| `20v_12v` | DVM test for 12V CPU and 12VO connectors via BPD fan header |
+| `12vtest` | DVM test for 12V CPU and 12VO connectors via BPD fan header |
 | `ext_fan_tach` | Read external fan tach frequency (min threshold: 367 Hz) |
 | `gpio_aux` | Test GPIO-controlled 12V Aux power rail (enable/disable) |
 | `pmbus` | PMBus I2C communication test with CRPS (read model string) |
 | `default_config` | Reset GPIO NVRAM to POR state (GPIO4 High, rails enabled) |
 | `atx1_ft` | Full functional test sequence for MPDU ATX1 Fab B |
-| `loop_ft` | Run full functional test in a loop |
 | `fan_tach` | Read and log fan tach frequency (debug, no pass/fail) |
 | `pwrok` | Read and verify GPIO5 PWR_OK signal is HIGH |
 | `findmpdu` | Locate the MPDU ATX1 Fab B USB device port via `RestartUsbPort.exe` |
+
+---
+
+## Recent Changes
+
+Latest 10 commits pulled from this repository:
+
+| Commit | Date | Summary |
+|--------|------|---------|
+| `09bba98` | 2026-08-18 | Update pdb1 |
+| `7e0eec1` | 2026-07-30 | Removed `loop_ft` since it is not needed |
+| `3c15a5d` | 2026-07-30 | Add `.gitattributes` |
+| `7bfd4c8` | 2026-06-12 | Rename `pdb1ft()` to `atx1ft()` in `pdb1.cs` and update callers in `Program.cs` |
+| `2cbb627` | 2026-06-12 | Simplify 12V DVM test: remove 20V channels and branch logic in `pdb1.cs` |
+| `3e01549` | 2026-06-12 | Remove 20V test region from FT; fix PID to `0x0BE3`; update test labels |
+| `d5e2cc0` | 2026-06-12 | Remove `read_20V` method from `pdb1.cs` |
+| `491267c` | 2026-06-12 | Rename `20v_12v` case to `12vtest`; clean up TODO comments; update test labels |
+| `ffd3dcd` | 2026-06-12 | Update bin codes to `1064xxxx`; update Intel PID to `0x0BE3` |
+| `a3bb36b` | 2026-06-12 | Remove 20V related tests; update `20v_12v` to 12V-only |
 
 ---
 
@@ -99,9 +116,9 @@ Key fields stored in the BLT:
 | Bin | Meaning |
 |-----|---------|
 | `1000000` | PASS |
-| `10639999` | Unknown failure (default) |
-| `106301xx` | BLT / VID-PID failures |
-| `106302xx` | Power rail / GPIO / PMBus failures |
+| `10649999` | Unknown failure (default) |
+| `106401xx` | BLT / VID-PID failures |
+| `106402xx` | Power rail / GPIO / PMBus failures |
 
 ---
 
