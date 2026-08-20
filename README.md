@@ -74,6 +74,8 @@ Latest 10 commits pulled from this repository:
 
 | Commit | Date | Summary |
 |--------|------|---------|
+| `ebbb4e7` | 2026-08-20 | Update ATX1 functional test logic |
+| `a410d12` | 2026-08-18 | Update README with recent changes |
 | `09bba98` | 2026-08-18 | Update pdb1 |
 | `7e0eec1` | 2026-07-30 | Removed `loop_ft` since it is not needed |
 | `3c15a5d` | 2026-07-30 | Add `.gitattributes` |
@@ -82,8 +84,6 @@ Latest 10 commits pulled from this repository:
 | `3e01549` | 2026-06-12 | Remove 20V test region from FT; fix PID to `0x0BE3`; update test labels |
 | `d5e2cc0` | 2026-06-12 | Remove `read_20V` method from `pdb1.cs` |
 | `491267c` | 2026-06-12 | Rename `20v_12v` case to `12vtest`; clean up TODO comments; update test labels |
-| `ffd3dcd` | 2026-06-12 | Update bin codes to `1064xxxx`; update Intel PID to `0x0BE3` |
-| `a3bb36b` | 2026-06-12 | Remove 20V related tests; update `20v_12v` to 12V-only |
 
 ---
 
