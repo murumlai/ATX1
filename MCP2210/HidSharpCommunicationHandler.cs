@@ -78,7 +78,6 @@ namespace MCP2210 {
                 if (_device == null)
                     throw new DeviceNotFoundException();
             }
-
             _device.Open();
         }
     }

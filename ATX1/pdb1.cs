@@ -254,7 +254,7 @@ namespace FT
             Log.Info("Setting GPIO configuration -> Completed.");
         }
 
-        static void configure_GPIO(bool[] gpio) // VRAM only
+        public static void configure_GPIO(bool[] gpio) // VRAM only
         {
             Log.Info("Setting  GPIO default output of MCP 2210");
             IUsbToSpiDevice device = new UsbToSpiDevice();

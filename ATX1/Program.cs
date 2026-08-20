@@ -139,6 +139,7 @@ namespace _ATX1
                     {
                         UsbSpi = new DevIO(0x8087, 0x0BE3); 
                         isConnected = UsbSpi.Settings.GetConnectionStatus();
+                        
                         porVidPid = false;
                         Log.Info("Done : Board has correct POR VID/PID. Wont be re-programmed.");
 
@@ -204,6 +205,34 @@ namespace _ATX1
                     obj.StartTest("Power OK and 12V Aux Test");
 
                     Log.Info("Starting DVM test for 12V Aux and PWR_OK Signals >> Connected to 2x2 Connectors");
+                    const uint MCP2210_VID = 0x8087;   // VID for Intel
+                    const uint MCP2210_PID = 0x0BE3;   // PID for MPDU
+                    // Need to configure the GPIO for the fresh cards
+                    MCP2210.DevIO mpdu = new DevIO(MCP2210_VID, MCP2210_PID);
+
+                    // Check the connection status
+                    isConnected = mpdu.Settings.GetConnectionStatus();
+
+                    if (!isConnected)
+                    {
+                        throw new Exception("MPDU is not detected with VID/PID 8087/0BE3. Please check the USB connection.");
+                    }
+
+                    try 
+                    {
+                        gpio_en = new bool[9] { false, true, false, false, false, false, false, false, false };
+                        FT.pdb1.configure_GPIO(gpio_en);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Disaster : GPIO configuration failed.");
+                        Log.Error(ex.Message);
+                        throw new Exception($"GPIO configuration failed with {ex.Message}");
+                    }
+
+                    
+
+
 
                     string[] DIOchannel_12V = new string[6] { DO_Channel.DO_0, DO_Channel.DO_1, DO_Channel.DO_2, DO_Channel.DO_3, DO_Channel.DO_4,
                 DO_Channel.DO_5};
@@ -211,7 +240,7 @@ namespace _ATX1
                     DIOState[] ADMMapping = new DIOState[6] { DIOState.LOW, DIOState.LOW, DIOState.LOW,
                                                       DIOState.LOW,DIOState.LOW,DIOState.LOW};
 
-                    var auxChannels = new string[3] { "0", "1", "4" }; // 0,1 = 12V | 4 = PWR_OK
+                    var auxChannels = new string[5] { "0", "1", "2", "3", "4" }; // 0,1,2 = 12V | 3 = 3.3 | 4 = PWR_OK
 
                     FT.pdb1.SetUpWCF();
 
@@ -233,7 +262,7 @@ namespace _ATX1
                             Log.Info("DVM for Channel " + $"{auxChannels[index]}" + " is : " + DVM);
                             Log.Info("\n");
 
-                            if (index == 2) // PWR_OK
+                            if (index == 4) // PWR_OK
                             {
                                 expected = 3.1;
                                 tolerance = 0.3;
@@ -243,7 +272,17 @@ namespace _ATX1
                                     throw new Exception($"DVM for channel 4 failed." + " Expected : " + expected + " Current -> " + DVM);
                                 }
                             }
-                            else // 12V Aux
+                            else if (index == 3) 
+                            {
+                                expected = 3.3;
+                                tolerance = 0.3;
+
+                                if (DVM > expected + tolerance || DVM < expected - tolerance)
+                                {
+                                    throw new Exception($"DVM for channel 3 failed." + " Expected : " + expected + " Current -> " + DVM);
+                                }
+                            }
+                            else // 12V Aux  + 12 + 12 from PMBUS connector
                             {
                                 expected = 12.0;
                                 tolerance = 1.2;
@@ -255,7 +294,7 @@ namespace _ATX1
 
                             }
                         }
-                        Log.Info("sukses3 : Power_OK and 12 Aux voltage rail test completed.");
+                        Log.Info("sukses3 : Power_OK, 12V (PMBUS) and 12 Aux voltage rail test completed.");
                         obj.EndTest(true);
 
                         obj.SetDutResult(PassBin);
@@ -287,13 +326,13 @@ namespace _ATX1
 
                     obj.StartTest("12V Tests");
 
-                    Log.Info("Starting DVM test for MPDU 12VO ,12V CPU");
+                    Log.Info("Starting DVM test for MPDU 12VO ,12V CPU, PCIE");
                     DIOchannel_12V = new string[6] { DO_Channel.DO_0, DO_Channel.DO_1, DO_Channel.DO_2, DO_Channel.DO_3, DO_Channel.DO_4,
                 DO_Channel.DO_5};
                     DIOState[] FanMapping = new DIOState[6] { DIOState.HIGH, DIOState.HIGH, DIOState.HIGH,
                                                       DIOState.HIGH,DIOState.HIGH,DIOState.HIGH};
 
-                    string[] fanChannels = new string[8] { "0", "1", "2", "3", "4", "5", "6", "7"};
+                    string[] fanChannels = new string[11] { "0", "1", "2", "3", "4", "5", "6", "7", "9", "10", "11"};
                     FT.pdb1.SetUpWCF();
 
                     for (int j = 0; j < 6; j++)
@@ -323,7 +362,7 @@ namespace _ATX1
                             
                         }
 
-                        Log.Info("sukses4 : 12V power rails tests completed.");
+                        Log.Info("sukses4 : 12V power rails from CPU/VO/PCIE tests completed.");
                         obj.EndTest(true);
 
                         obj.SetDutResult(PassBin);
@@ -335,7 +374,7 @@ namespace _ATX1
                     {
                         powerOffCRPS();
                         Bin = 10640208;
-                        Log.Error("Disaster : 12V CPU/12VO connected to BPD Fan Header failed");
+                        Log.Error("Disaster : 12V CPU/12VO/PCIE connected to BPD Fan Header failed");
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
                         obj.EndDut();
@@ -386,9 +425,9 @@ namespace _ATX1
                                     if (double.TryParse(match.Value, out double number))
                                     {
                                         //Log.Info(number.ToString());
-                                        if (number < 367)
+                                        if (number < 153 || number > 207) //367 - > 2200 RPM for 2 pole fan. 367 Hz = 2200 RPM
                                         {
-                                            throw new Exception("Fan frequency is less than 367 Hz.");
+                                            throw new Exception("Fan frequency is out of 153 - 207 Hz expected operating range..");
                                         }
                                         else
                                         {
@@ -430,7 +469,7 @@ namespace _ATX1
 
                     obj.StartTest("GPIO AUX Test");
                     Log.Info("Starting DVM test for GPIO-based 12v AUX power rails - disabled");
-                    gpio_en = new bool[9] { false, true, false, true, true, false, false, false, false };
+                    gpio_en = new bool[9] { false,true, false, false, false, false, false, false, false };
                     FT.pdb1.setGPIO(gpio_en);
                     Thread.Sleep(5000);
 
