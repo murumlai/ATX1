@@ -204,23 +204,11 @@ namespace _ATX1
 
                     obj.StartTest("Power OK and 12V Aux Test");
 
-                    Log.Info("Starting DVM test for 12V Aux and PWR_OK Signals >> Connected to 2x2 Connectors");
-                    const uint MCP2210_VID = 0x8087;   // VID for Intel
-                    const uint MCP2210_PID = 0x0BE3;   // PID for MPDU
-                    // Need to configure the GPIO for the fresh cards
-                    MCP2210.DevIO mpdu = new DevIO(MCP2210_VID, MCP2210_PID);
-
-                    // Check the connection status
-                    isConnected = mpdu.Settings.GetConnectionStatus();
-
-                    if (!isConnected)
-                    {
-                        throw new Exception("MPDU is not detected with VID/PID 8087/0BE3. Please check the USB connection.");
-                    }
+                    Log.Info("Starting DVM test for 12V Aux and PWR_OK Signals >> Connected to 2x2 Connectors");                    
 
                     try 
                     {
-                        gpio_en = new bool[9] { false, true, false, false, false, false, false, false, false };
+                        gpio_en = new bool[9] { false, true, false, true, false, false, false, true, false };
                         FT.pdb1.configure_GPIO(gpio_en);
                     }
                     catch (Exception ex)
@@ -228,11 +216,7 @@ namespace _ATX1
                         Log.Error("Disaster : GPIO configuration failed.");
                         Log.Error(ex.Message);
                         throw new Exception($"GPIO configuration failed with {ex.Message}");
-                    }
-
-                    
-
-
+                    }                                  
 
                     string[] DIOchannel_12V = new string[6] { DO_Channel.DO_0, DO_Channel.DO_1, DO_Channel.DO_2, DO_Channel.DO_3, DO_Channel.DO_4,
                 DO_Channel.DO_5};
@@ -469,7 +453,7 @@ namespace _ATX1
 
                     obj.StartTest("GPIO AUX Test");
                     Log.Info("Starting DVM test for GPIO-based 12v AUX power rails - disabled");
-                    gpio_en = new bool[9] { false,true, false, false, false, false, false, false, false };
+                    gpio_en = new bool[9] { false,true, false, false, true, false, false, true, false };
                     FT.pdb1.setGPIO(gpio_en);
                     Thread.Sleep(5000);
 
@@ -583,12 +567,16 @@ namespace _ATX1
                     break;
 
                 case "default_config":
-                    Log.Info("Reset GPIO to POR config with - GPIO 4 - High and 20V/12V power rails are enabled");
-                    gpio_en = new bool[9] { false, false, false, false, true, false, false, false, false };
+                    Log.Info("Set GPIO for POR config - ATX Mode");
+                    gpio_en = new bool[9] { false, false, false, false, false, false, false, false, false };
                     
                     FT.pdb1.setGPIO_nvram(gpio_en);//nvram
                     Thread.Sleep(3000);
 
+                    //need to reset the CRPS/USB to apply the new GPIO settings
+                    FT.pdb1.powerOffCRPS();
+                    Thread.Sleep(3000);
+                    FT.pdb1.powerOnCRPS();
                     break;
 
                 case "atx1_ft":

@@ -221,8 +221,8 @@ namespace FT
         {
             Log.Info("Writing GPIO settings of MCP 2210");
             //Variables
-            uint mcp2210_VID = 0x8087; // VID Intel
-            uint mcp2210_PID = 0x0BE3; // todo : need to check the assigned PID for this card
+            uint mcp2210_VID = 0x04D8; // VID Intel
+            uint mcp2210_PID = 0x00DE; // todo : need to check the assigned PID for this card
 
             IUsbToSpiDevice device = new UsbToSpiDevice();
             device.Connect();
@@ -235,7 +235,7 @@ namespace FT
 
             if (!isConnected)
             {
-                throw new Exception("Device not connected with 8087/0BE3.");
+                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
             }
 
             // change default output of current RAM (volatile)
@@ -261,8 +261,8 @@ namespace FT
             device.Connect();
 
             //Variables
-            uint mcp2210_VID = 0x8087; // VID for Microchip Technology Inc. 0x04D8
-            uint mcp2210_PID = 0x0BE3; // todo : same as above
+            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8 0x8087
+            uint mcp2210_PID = 0x00DE; // PID for MPDU 0x00DE / 0x0BE3
 
             bool isConnected = false; // Connection status variable for MCP2210
 
@@ -272,7 +272,7 @@ namespace FT
 
             if (!isConnected)
             {
-                throw new Exception("Device not connected with 8087/0BE3.");
+                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
             }
 
             IVolatileRam vram = device.VolatileRam;
@@ -290,9 +290,9 @@ namespace FT
                     PinDirection.Output,
                     PinDirection.Output,
                     PinDirection.Output,
+                    PinDirection.Output,
                     PinDirection.Input,
-                    PinDirection.Input,
-                    PinDirection.Input,
+                    PinDirection.Output,
                     PinDirection.Input
                 };
 
@@ -320,8 +320,8 @@ namespace FT
         {
             Log.Info("Writing GPIO settings of NVRAM of MCP 2210");
             //Variables
-            uint mcp2210_VID = 0x8087; // VID for Microchip Technology Inc. 0x04D8
-            uint mcp2210_PID = 0x0BE3; // same as above
+            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8
+            uint mcp2210_PID = 0x00DE; // same as above
 
             IUsbToSpiDevice device = new UsbToSpiDevice();
             device.Connect();
@@ -334,7 +334,7 @@ namespace FT
 
             if (!isConnected)
             {
-                throw new Exception("Device not connected with 8087/0BE3.");
+                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
             }
 
             // change default output of NV RAM 
@@ -361,8 +361,8 @@ namespace FT
             device.Connect();
 
             //Variables
-            uint mcp2210_VID = 0x8087; // VID for Intel
-            uint mcp2210_PID = 0x0BE3; // check value
+            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8
+            uint mcp2210_PID = 0x00DE; // same as above
 
             bool isConnected = false; // Connection status variable for MCP2210
 
@@ -372,7 +372,7 @@ namespace FT
 
             if (!isConnected)
             {
-                throw new Exception("Device not connected with 8087/0BE3.");
+                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
             }
 
             // change default output of Non - volatile RAM
@@ -388,7 +388,7 @@ namespace FT
                 chipSettings.AccessControl = NramChipAccessControl.NotProtected;
 
                 vram.ManufacterName = "Intel";
-                vram.ProductName = "MPDU_20V";
+                vram.ProductName = "MPDU_ATX1";
 
                 chipSettings.PinDirections = new PinDirection[] {
                     PinDirection.Output,
@@ -396,9 +396,9 @@ namespace FT
                     PinDirection.Output,
                     PinDirection.Output,
                     PinDirection.Output,
+                    PinDirection.Output,
                     PinDirection.Input,
-                    PinDirection.Input,
-                    PinDirection.Input,
+                    PinDirection.Output,
                     PinDirection.Input
                 };
 
@@ -472,7 +472,7 @@ namespace FT
             return pinVal;
         }
 
-        static int powerOnCRPS()
+        public static int powerOnCRPS()
         {
             try
             {
