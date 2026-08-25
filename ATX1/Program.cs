@@ -575,6 +575,7 @@ namespace _ATX1
 
                     //need to reset the CRPS/USB to apply the new GPIO settings
                     FT.pdb1.powerOffCRPS();
+                    FT.pdb1.restartUSB(FT.pdb1.findMPDUPort());
                     Thread.Sleep(3000);
                     FT.pdb1.powerOnCRPS();
                     break;
