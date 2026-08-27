@@ -196,7 +196,7 @@ namespace _ATX1
 
                     break;                               
 
-                case "pwrok_aux":
+                case "pwrok_aux_non":
                     obj = new Logger();
                     obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
                     obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
@@ -302,7 +302,114 @@ namespace _ATX1
 
                     break;
 
-                case "12vtest":
+                case "pwrok_aux":
+                    obj = new Logger();
+                    obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
+                    obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
+                    obj.StartDut();
+
+                    obj.StartTest("Power OK and 12V Aux Test");
+
+                    Log.Info("Starting DVM test for 12V Aux and PWR_OK Signals >> Connected to 2x2 Connectors");
+
+                    try
+                    {
+                        gpio_en = new bool[9] { false, false, false, false, false, false, false, false, false };
+                        FT.pdb1.configure_GPIO(gpio_en);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Disaster : GPIO configuration failed.");
+                        Log.Error(ex.Message);
+                        throw new Exception($"GPIO configuration failed with {ex.Message}");
+                    }
+
+                    DIOchannel_12V = new string[6] { DO_Channel.DO_0, DO_Channel.DO_1, DO_Channel.DO_2, DO_Channel.DO_3, DO_Channel.DO_4,
+                DO_Channel.DO_5};
+
+                    ADMMapping = new DIOState[6] { DIOState.LOW, DIOState.LOW, DIOState.LOW,
+                                                      DIOState.LOW,DIOState.LOW,DIOState.LOW};
+
+                    auxChannels = new string[5] { "0", "1", "2", "3", "4" }; // 0,1,2 = 12V | 3 = 3.3 | 4 = PWR_OK
+
+                    FT.pdb1.SetUpWCF();
+
+                    for (int j = 0; j < 6; j++)
+                    {
+                        Log.Info("Setting DIO " + j + " to " + ADMMapping[j].ToString());
+                        STDIO.SetDIO(DIOchannel_12V[j], (byte)ADMMapping[j]);
+                    }
+                    Thread.Sleep(3000);
+
+                    try
+                    {
+                        double expected = 0;
+                        double tolerance = 0;
+
+                        for (int index = 0; index < auxChannels.Length; index++)
+                        {
+                            var DVM = STDIO.ReadCalculatedDVM(auxChannels[index].ToString());
+                            Log.Info("DVM for Channel " + $"{auxChannels[index]}" + " is : " + DVM);
+                            Log.Info("\n");
+
+                            if (index == 4) // PWR_OK
+                            {
+                                expected = 3.1;
+                                tolerance = 0.3;
+
+                                if (DVM > expected + tolerance || DVM < expected - tolerance)
+                                {
+                                    throw new Exception($"DVM for channel 4 failed." + " Expected : " + expected + " Current -> " + DVM);
+                                }
+                            }
+                            else if (index == 3)
+                            {
+                                expected = 3.3;
+                                tolerance = 0.3;
+
+                                if (DVM > expected + tolerance || DVM < expected - tolerance)
+                                {
+                                    throw new Exception($"DVM for channel 3 failed." + " Expected : " + expected + " Current -> " + DVM);
+                                }
+                            }
+                            else // 12V Aux  + 12 + 12 from PMBUS connector
+                            {
+                                expected = 12.0;
+                                tolerance = 1.2;
+
+                                if (DVM > expected + tolerance || DVM < expected - tolerance)
+                                {
+                                    throw new Exception($"DVM for channel {index} failed." + " Expected : " + expected + " Current -> " + DVM);
+                                }
+
+                            }
+                        }
+                        Log.Info("sukses3 : Power_OK, 12V (PMBUS) and 12 Aux voltage rail test completed.");
+                        obj.EndTest(true);
+
+                        obj.SetDutResult(PassBin);
+                        obj.EndDut();
+                        obj.EndLot();
+                    }
+                    catch (Exception ex)
+                    {
+                        powerOffCRPS();
+                        Bin = 10640207;
+                        Log.Info("\n");
+                        Log.Error("Disaster : 12V AUX and/or PWROK test failed");
+                        Log.Error(ex.Message);
+                        obj.SetDutResult(Bin);
+                        obj.EndDut();
+                        obj.EndLot();
+                        copytoHost();
+                        throw new Exception($"{ex.Message}");
+                    }
+
+
+                    break;
+
+
+                case "12vtest_non":
                     obj = new Logger();
                     obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
                     obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
@@ -311,6 +418,19 @@ namespace _ATX1
                     obj.StartTest("12V Tests");
 
                     Log.Info("Starting DVM test for MPDU 12VO ,12V CPU, PCIE");
+
+                    try
+                    {
+                        gpio_en = new bool[9] { false, false, false, false, true, false, false, false, false }; // check GPIO for this
+                        FT.pdb1.configure_GPIO(gpio_en);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Disaster : GPIO configuration failed.");
+                        Log.Error(ex.Message);
+                        throw new Exception($"GPIO configuration failed with {ex.Message}");
+                    }
+
                     DIOchannel_12V = new string[6] { DO_Channel.DO_0, DO_Channel.DO_1, DO_Channel.DO_2, DO_Channel.DO_3, DO_Channel.DO_4,
                 DO_Channel.DO_5};
                     DIOState[] FanMapping = new DIOState[6] { DIOState.HIGH, DIOState.HIGH, DIOState.HIGH,
@@ -370,6 +490,86 @@ namespace _ATX1
 
                     break;
 
+                case "12vtest":
+                    obj = new Logger();
+                    obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
+                    obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
+                    obj.StartDut();
+
+                    obj.StartTest("12V Tests");
+
+                    Log.Info("Starting DVM test for MPDU 12VO ,12V CPU, PCIE");
+
+                    try
+                    {
+                        gpio_en = new bool[9] { false, false, false, false, false, false, false, false, false };
+                        FT.pdb1.configure_GPIO(gpio_en);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Disaster : GPIO configuration failed.");
+                        Log.Error(ex.Message);
+                        throw new Exception($"GPIO configuration failed with {ex.Message}");
+                    }
+
+                    DIOchannel_12V = new string[6] { DO_Channel.DO_0, DO_Channel.DO_1, DO_Channel.DO_2, DO_Channel.DO_3, DO_Channel.DO_4,
+                DO_Channel.DO_5};
+                    FanMapping = new DIOState[6] { DIOState.HIGH, DIOState.HIGH, DIOState.HIGH,
+                                                      DIOState.HIGH,DIOState.HIGH,DIOState.HIGH};
+
+                    fanChannels = new string[11] { "0", "1", "2", "3", "4", "5", "6", "7", "9", "10", "11" };
+                    FT.pdb1.SetUpWCF();
+
+                    for (int j = 0; j < 6; j++)
+                    {
+                        Log.Info("Setting DIO " + j + " to " + FanMapping[j].ToString());
+                        FT.pdb1.STDIO.SetDIO(DIOchannel_12V[j], (byte)FanMapping[j]);
+                    }
+                    Thread.Sleep(3000);
+
+                    //Set range and fail out of range values
+                    expectedVolt = 6.0; // voltage divider -> So 12V = 6.0V
+                    toleranceV = 0.5;
+                    try
+                    {
+                        for (int k = 0; k < fanChannels.Length; k++)
+                        {
+                            var DVM = 0.00;
+
+
+                            DVM = STDIO.ReadCalculatedDVM(fanChannels[k]);
+                            Log.Info("DVM for Channel " + $"{fanChannels[k]}" + " is : " + DVM);
+
+                            if (DVM > expectedVolt + toleranceV || DVM < expectedVolt - toleranceV)
+                            {
+                                throw new Exception($"DVM for channel {fanChannels[k]} failed." + " Expected : " + expectedVolt + " Current -> " + DVM);
+                            }
+
+                        }
+
+                        Log.Info("sukses4 : 12V power rails from CPU/VO/PCIE tests completed.");
+                        obj.EndTest(true);
+
+                        obj.SetDutResult(PassBin);
+                        obj.EndDut();
+                        obj.EndLot();
+                    }
+
+                    catch (Exception ex)
+                    {
+                        powerOffCRPS();
+                        Bin = 10640208;
+                        Log.Error("Disaster : 12V CPU/12VO/PCIE connected to BPD Fan Header failed");
+                        Log.Error(ex.Message);
+                        obj.SetDutResult(Bin);
+                        obj.EndDut();
+                        obj.EndLot();
+                        copytoHost();
+                        throw new Exception($"12V power rails test failed with {ex.Message}");
+                    }
+
+                    break;
+
                 case "ext_fan_tach":
                     obj = new Logger();
                     obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
@@ -421,6 +621,12 @@ namespace _ATX1
                                 }
                                 break;
                             }
+                            else if (data.Contains("Could not find MPDU."))
+                            {
+                                Log.Error("Disaster : MPDU is not programmed with VID/PID 0x8087/0x0BE3. Please program the MPDU with correct VID/PID.");
+                                throw new Exception("MPDU is not programmed with VID/PID 0x8087/0x0BE3. Please program the MPDU with correct VID/PID.");
+                            }
+
                         }
                         Log.Info("sukses5 : Ext fan tach reading test completed.");
                         obj.EndTest(true);
@@ -445,7 +651,7 @@ namespace _ATX1
 
                     break;
 
-                case "gpio_aux":
+                case "gpio_aux_non":
                     obj = new Logger();
                     obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
                     obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
@@ -506,7 +712,7 @@ namespace _ATX1
                         throw new Exception($"12V Aux disable/enable test failed with {ex.Message}");
                     }
 
-                    break;
+                    break;                                   
 
                 case "pmbus":
                     obj = new Logger();
@@ -566,12 +772,22 @@ namespace _ATX1
                     }              
                     break;
 
-                case "default_config":
+                case "default_config_nvram":
                     Log.Info("Set GPIO for POR config - ATX Mode");
                     gpio_en = new bool[9] { false, false, false, false, false, false, false, false, false };
-                    
-                    FT.pdb1.setGPIO_nvram(gpio_en);//nvram
-                    Thread.Sleep(3000);
+
+                    try 
+                    {
+                        FT.pdb1.setGPIO_nvram(gpio_en);//nvram
+                        Thread.Sleep(3000);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Disaster : GPIO configuration failed.");
+                        Log.Error(ex.Message);
+                        throw new Exception($"GPIO configuration failed with {ex.Message}");
+                    }
+
 
                     //need to reset the CRPS/USB to apply the new GPIO settings
                     FT.pdb1.powerOffCRPS();
@@ -603,54 +819,6 @@ namespace _ATX1
                     {
                         Log.Error("Disaster : Test failed. " + ex.Message);
                         Log.Info("#########################################################################################");
-                    }
-
-                    break;               
-
-
-                case "fan_tach":
-                    try
-                    {
-                        Process cmd = new Process();
-                        cmd.StartInfo.FileName = "C:\\STHI\\ATX1\\ReadTach\\gpio1_sample.exe";
-                        cmd.StartInfo.Arguments = @" count 10";
-                        cmd.StartInfo.UseShellExecute = false;
-                        cmd.StartInfo.RedirectStandardOutput = true;
-                        cmd.StartInfo.RedirectStandardError = true;
-                        cmd.StartInfo.RedirectStandardInput = true;
-                        cmd.Start();
-                        cmd.WaitForExit();
-
-                        Log.Info("printing output from gpio1_sample.exe...");
-                        while (!cmd.StandardOutput.EndOfStream)
-                        {
-                            string data = cmd.StandardOutput.ReadLine();
-                            Log.Info(data);
-                            // TODO:need to process line with Hz
-                            if (data.Contains("Frequency")) 
-                            {
-                                Log.Info("Found the line with frequency : " + data);
-                                Log.Info("Frequency is : " +  data.Substring(11));
-
-                                string pattern = @"-?\d+\.?\d*";
-                                MatchCollection matches = Regex.Matches(data, pattern);
-
-                                foreach (Match match in matches)
-                                {
-                                    if (double.TryParse(match.Value, out double number))
-                                    {
-                                        Log.Info(number.ToString());
-                                    }
-                                }
-                                break;
-                            }
-                        }
-
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error("Disaster : Failed to read fan RPM");
-                        Log.Error(ex.Message);                                          
                     }
 
                     break;

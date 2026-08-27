@@ -493,11 +493,12 @@ namespace FT
                 {
                     Log.Info(cmd.StandardOutput.ReadLine());
                 }
+                Log.Info("suksesGPIO");
                 return 0;
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to power on CRPS !!!. " + ex.Message);
+                Log.Error("Disaster : Failed to power on CRPS !!!. " + ex.Message);
                 return 9;
             }
         }
