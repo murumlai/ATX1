@@ -656,40 +656,6 @@ namespace FT
                 return "failed";                
             }
             
-        }
-
-        private static DevIO CreateConnectedDevIO(out uint connectedVid, out uint connectedPid)
-        {
-            var candidates = new[]
-            {
-        new { Vid = (uint)0x04D8, Pid = (uint)0x00DE, Name = "Microchip default VID/PID" },
-        new { Vid = (uint)0x8087, Pid = (uint)0x0BE3, Name = "Intel programmed VID/PID" }
-            };
-
-            foreach (var candidate in candidates)
-            {
-                try
-                {
-                    Log.Info($"Trying MCP2210 {candidate.Name}: VID=0x{candidate.Vid:X4}, PID=0x{candidate.Pid:X4}");
-
-                    DevIO usbSpi = new DevIO(candidate.Vid, candidate.Pid);
-
-                    if (usbSpi.Settings.GetConnectionStatus())
-                    {
-                        connectedVid = candidate.Vid;
-                        connectedPid = candidate.Pid;
-
-                        Log.Info($"Connected to MCP2210 using VID=0x{connectedVid:X4}, PID=0x{connectedPid:X4}");
-                        return usbSpi;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Info($"Failed to connect MCP2210 VID=0x{candidate.Vid:X4}, PID=0x{candidate.Pid:X4}. {ex.Message}");
-                }
-            }
-
-            throw new Exception("Device not connected with 04D8/00DE or 8087/0BE3.");
         }       
 
         public static string restartUSB(string port)
