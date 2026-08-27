@@ -70,11 +70,13 @@ namespace MCP2210 {
 
         public void Open() {
             HidDeviceLoader loader = new HidDeviceLoader();
-            _device = loader.GetDeviceOrDefault(Constants.VendorId, Constants.ProductId);           
+            _device = loader.GetDeviceOrDefault(Constants.vidIntel, Constants.pidIntel);
+                       
 
             if (_device == null) 
             {
-                _device = loader.GetDeviceOrDefault(Constants.vidIntel, Constants.pidIntel);
+                _device = loader.GetDeviceOrDefault(Constants.VendorId, Constants.ProductId);
+
                 if (_device == null)
                     throw new DeviceNotFoundException();
             }

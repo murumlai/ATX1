@@ -208,7 +208,7 @@ namespace _ATX1
 
                     try 
                     {
-                        gpio_en = new bool[9] { false, true, false, true, false, false, false, true, false };
+                        gpio_en = new bool[9] { false, true, false, true, true, false, false, true, false };
                         FT.pdb1.configure_GPIO(gpio_en);
                     }
                     catch (Exception ex)
@@ -421,7 +421,7 @@ namespace _ATX1
 
                     try
                     {
-                        gpio_en = new bool[9] { false, false, false, false, true, false, false, false, false }; // check GPIO for this
+                        gpio_en = new bool[9] { false, false, false, false, true, false, false, true, false }; // check GPIO for this
                         FT.pdb1.configure_GPIO(gpio_en);
                     }
                     catch (Exception ex)

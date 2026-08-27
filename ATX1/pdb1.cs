@@ -256,24 +256,22 @@ namespace FT
 
         public static void configure_GPIO(bool[] gpio) // VRAM only
         {
-            Log.Info("Setting  GPIO default output of MCP 2210");
+            Log.Info("Setting  GPIO for the ATX/Non ATX mode ...");
             IUsbToSpiDevice device = new UsbToSpiDevice();
             device.Connect();
 
-            //Variables
-            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8 0x8087
-            uint mcp2210_PID = 0x00DE; // PID for MPDU 0x00DE / 0x0BE3
+            ////Variables
+            //uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8 0x8087
+            //uint mcp2210_PID = 0x00DE; // PID for MPDU 0x00DE / 0x0BE3
 
-            bool isConnected = false; // Connection status variable for MCP2210
+            //bool isConnected = false; // Connection status variable for MCP2210
 
-            DevIO UsbSpi = new DevIO(mcp2210_VID, mcp2210_PID);
+            //DevIO UsbSpi = new DevIO(, mcp2210_PID);           
 
-            isConnected = UsbSpi.Settings.GetConnectionStatus();
-
-            if (!isConnected)
-            {
-                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
-            }
+            //if (!isConnected)
+            //{
+            //    throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
+            //}
 
             IVolatileRam vram = device.VolatileRam;
             
@@ -311,9 +309,19 @@ namespace FT
             // change default output
             chipSettings.DefaultOutput = gpio;
 
-            vram.ConfigureChip(chipSettings);
+            try 
+            {
+                vram.ConfigureChip(chipSettings);
+                device.Disconnect();
+            }
+            catch (Exception ex)
+            {
+                device.Disconnect();
+                Log.Error($"Unable to set GPIO. Error: {ex.Message}");
+                throw new Exception("Failed to set GPIO");
+            }
 
-            Thread.Sleep(3000);
+            Thread.Sleep(1000);
         }
 
         public static void setGPIO_nvram(bool[] gpio)
@@ -649,6 +657,40 @@ namespace FT
             }
             
         }
+
+        private static DevIO CreateConnectedDevIO(out uint connectedVid, out uint connectedPid)
+        {
+            var candidates = new[]
+            {
+        new { Vid = (uint)0x04D8, Pid = (uint)0x00DE, Name = "Microchip default VID/PID" },
+        new { Vid = (uint)0x8087, Pid = (uint)0x0BE3, Name = "Intel programmed VID/PID" }
+            };
+
+            foreach (var candidate in candidates)
+            {
+                try
+                {
+                    Log.Info($"Trying MCP2210 {candidate.Name}: VID=0x{candidate.Vid:X4}, PID=0x{candidate.Pid:X4}");
+
+                    DevIO usbSpi = new DevIO(candidate.Vid, candidate.Pid);
+
+                    if (usbSpi.Settings.GetConnectionStatus())
+                    {
+                        connectedVid = candidate.Vid;
+                        connectedPid = candidate.Pid;
+
+                        Log.Info($"Connected to MCP2210 using VID=0x{connectedVid:X4}, PID=0x{connectedPid:X4}");
+                        return usbSpi;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Info($"Failed to connect MCP2210 VID=0x{candidate.Vid:X4}, PID=0x{candidate.Pid:X4}. {ex.Message}");
+                }
+            }
+
+            throw new Exception("Device not connected with 04D8/00DE or 8087/0BE3.");
+        }       
 
         public static string restartUSB(string port)
         {
