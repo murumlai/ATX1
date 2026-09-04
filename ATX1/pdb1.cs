@@ -221,22 +221,22 @@ namespace FT
         {
             Log.Info("Writing GPIO settings of MCP 2210");
             //Variables
-            uint mcp2210_VID = 0x04D8; // VID Intel
-            uint mcp2210_PID = 0x00DE; // todo : need to check the assigned PID for this card
+            //uint mcp2210_VID = 0x04D8; // VID Intel
+            //uint mcp2210_PID = 0x00DE; // todo : need to check the assigned PID for this card
 
-            IUsbToSpiDevice device = new UsbToSpiDevice();
-            device.Connect();
+            //IUsbToSpiDevice device = new UsbToSpiDevice();
+            //device.Connect();
 
-            bool isConnected = false; // Connection status variable for MCP2210
+            //bool isConnected = false; // Connection status variable for MCP2210
 
-            DevIO UsbSpi = new DevIO(mcp2210_VID, mcp2210_PID);
+            //DevIO UsbSpi = new DevIO(mcp2210_VID, mcp2210_PID);
 
-            isConnected = UsbSpi.Settings.GetConnectionStatus();
+            //isConnected = UsbSpi.Settings.GetConnectionStatus();
 
-            if (!isConnected)
-            {
-                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
-            }
+            //if (!isConnected)
+            //{
+            //    throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
+            //}
 
             // change default output of current RAM (volatile)
             try
@@ -245,12 +245,12 @@ namespace FT
             }
             catch (Exception ex)
             {
-                device.Disconnect();
+              
                 Log.Error($"Unable to set GPIO. Error: {ex.Message}");
                 throw new Exception("Failed to set GPIO");
             }
 
-            device.Disconnect();
+            
             Log.Info("Setting GPIO configuration -> Completed.");
         }
 
@@ -326,24 +326,7 @@ namespace FT
 
         public static void setGPIO_nvram(bool[] gpio)
         {
-            Log.Info("Writing GPIO settings of NVRAM of MCP 2210");
-            //Variables
-            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8
-            uint mcp2210_PID = 0x00DE; // same as above
-
-            IUsbToSpiDevice device = new UsbToSpiDevice();
-            device.Connect();
-
-            bool isConnected = false; // Connection status variable for MCP2210
-
-            DevIO UsbSpi = new DevIO(mcp2210_VID, mcp2210_PID);
-
-            isConnected = UsbSpi.Settings.GetConnectionStatus();
-
-            if (!isConnected)
-            {
-                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
-            }
+            Log.Info("Writing Power Up Defaults for the MPDU ATX1 - ATX Mode by default");                    
 
             // change default output of NV RAM 
             try
@@ -351,13 +334,11 @@ namespace FT
                 configure_GPIO_NVRAM(gpio);
             }
             catch (Exception ex)
-            {
-                device.Disconnect();
+            {                
                 Log.Error($"Unable to set GPIO. Error: {ex.Message}");
-                throw new Exception("Failed to set GPIO");
+                throw new Exception("Failed to set GPIO");            
             }
-
-            device.Disconnect();
+            
             Log.Info("Setting NVRAM GPIO configuration -> Completed.");
         }
 
@@ -367,22 +348,7 @@ namespace FT
 
             IUsbToSpiDevice device = new UsbToSpiDevice();
             device.Connect();
-
-            //Variables
-            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8
-            uint mcp2210_PID = 0x00DE; // same as above
-
-            bool isConnected = false; // Connection status variable for MCP2210
-
-            DevIO UsbSpi = new DevIO(mcp2210_VID, mcp2210_PID);
-
-            isConnected = UsbSpi.Settings.GetConnectionStatus();
-
-            if (!isConnected)
-            {
-                throw new Exception("Device not connected with 8087/0BE3 or 04D8/00DE.");
-            }
-
+            
             // change default output of Non - volatile RAM
             try
             {

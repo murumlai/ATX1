@@ -74,7 +74,7 @@ namespace _ATX1
                     }
                     catch (Exception ex)
                     {
-                        obj.SetDutResult(10640101);
+                        obj.SetDutResult(10640102);
                         obj.EndDut();
                         obj.EndLot();
                         Log.Error("Disaster : Test failed. " + ex.Message);
@@ -103,7 +103,7 @@ namespace _ATX1
                     }
                     catch (Exception ex)
                     {
-                        obj.SetDutResult(10640102);
+                        obj.SetDutResult(10640101);
                         obj.EndDut();
                         obj.EndLot();
                         Log.Error("Disaster : Test failed. " + ex.Message);
@@ -208,7 +208,7 @@ namespace _ATX1
 
                     try 
                     {
-                        gpio_en = new bool[9] { false, true, false, true, true, false, false, true, false };
+                        gpio_en = new bool[9] { false, false, false, false, true, false, false, true, false };
                         FT.pdb1.configure_GPIO(gpio_en);
                     }
                     catch (Exception ex)
@@ -421,7 +421,7 @@ namespace _ATX1
 
                     try
                     {
-                        gpio_en = new bool[9] { false, false, false, false, true, false, false, true, false }; // check GPIO for this
+                        gpio_en = new bool[9] { false, false, false, false, true, false, false, true, false };
                         FT.pdb1.configure_GPIO(gpio_en);
                     }
                     catch (Exception ex)
@@ -659,7 +659,7 @@ namespace _ATX1
 
                     obj.StartTest("GPIO AUX Test");
                     Log.Info("Starting DVM test for GPIO-based 12v AUX power rails - disabled");
-                    gpio_en = new bool[9] { false,true, false, false, true, false, false, true, false };
+                    gpio_en = new bool[9] { false, false, true, false, true, false, false, true, false };
                     FT.pdb1.setGPIO(gpio_en);
                     Thread.Sleep(5000);
 
@@ -684,7 +684,7 @@ namespace _ATX1
                     }
 
                     Log.Info("Starting DVM test for GPIO-based 12v AUX power rails - enabled");
-                    gpio_en = new bool[9] { false, false, false, false, true, false, false, false, false };
+                    gpio_en = new bool[9] { false, false, false, false, true, false, false, true, false };
                     FT.pdb1.setGPIO(gpio_en);
                     Thread.Sleep(5000);
 
@@ -737,7 +737,7 @@ namespace _ATX1
 
                         // master read
                         string result = readPMBUS();
-                        string reference_data = "PSSF162205A"; //PSSF162205A
+                        string reference_data = "PSSF132202A"; //PSSF132202A PSSF162205A
 
                         if (result.Equals(reference_data))
                         {
@@ -779,7 +779,10 @@ namespace _ATX1
                     try 
                     {
                         FT.pdb1.setGPIO_nvram(gpio_en);//nvram
-                        Thread.Sleep(3000);
+                        Thread.Sleep(1000);
+                        FT.pdb1.setGPIO(gpio_en);//volatile ram
+                        Thread.Sleep(1000);
+                        Log.Info("suksesGPIO : GPIO configuration for POR ATX mode completed.");
                     }
                     catch (Exception ex)
                     {
@@ -792,8 +795,9 @@ namespace _ATX1
                     //need to reset the CRPS/USB to apply the new GPIO settings
                     FT.pdb1.powerOffCRPS();
                     FT.pdb1.restartUSB(FT.pdb1.findMPDUPort());
-                    Thread.Sleep(3000);
+                    Thread.Sleep(1000);
                     FT.pdb1.powerOnCRPS();
+                    Thread.Sleep(10000);
                     break;
 
                 case "atx1_ft":
