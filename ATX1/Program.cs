@@ -184,7 +184,7 @@ namespace _ATX1
                     catch (Exception ex)
                     {
                         Log.Error("Disaster : VID/PID programming failed.");
-                        Bin = 10640103;
+                        Bin = 10640104;
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
                         obj.EndDut();
@@ -773,6 +773,13 @@ namespace _ATX1
                     break;
 
                 case "default_config_nvram":
+                    obj = new Logger();
+                    obj.StartLot("C:\\STHI\\ATX1\\ITUFFTemplate.xml");
+                    obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
+                    obj.StartDut();
+
+                    obj.StartTest("POR GPIO Config Test");
+
                     Log.Info("Set GPIO for POR config - ATX Mode");
                     gpio_en = new bool[9] { false, false, false, false, false, false, false, false, false };
 
@@ -783,12 +790,23 @@ namespace _ATX1
                         FT.pdb1.setGPIO(gpio_en);//volatile ram
                         Thread.Sleep(1000);
                         Log.Info("suksesGPIO : GPIO configuration for POR ATX mode completed.");
+                        obj.EndTest(true);
+
+                        obj.SetDutResult(PassBin);
+                        obj.EndDut();
+                        obj.EndLot();
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Disaster : GPIO configuration failed.");
+                        FT.pdb1.powerOffCRPS();
+                        Bin = 10640103;
+                        Log.Error("Disaster:POR GPIO configuration failed.");
                         Log.Error(ex.Message);
-                        throw new Exception($"GPIO configuration failed with {ex.Message}");
+                        obj.SetDutResult(Bin);
+                        obj.EndDut();
+                        obj.EndLot();
+                        FT.pdb1.copytoHost();
+                        throw new Exception($"POR GPIO configuration test failed with {ex.Message}");
                     }
 
 
