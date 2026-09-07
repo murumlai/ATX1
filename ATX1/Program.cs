@@ -288,7 +288,7 @@ namespace _ATX1
                     catch (Exception ex)
                     {
                         powerOffCRPS();
-                        Bin = 10640207;
+                        Bin = 10640201;
                         Log.Info("\n");
                         Log.Error("Disaster : 12V AUX and/or PWROK test failed");
                         Log.Error(ex.Message);
@@ -394,7 +394,7 @@ namespace _ATX1
                     catch (Exception ex)
                     {
                         powerOffCRPS();
-                        Bin = 10640207;
+                        Bin = 10640206;
                         Log.Info("\n");
                         Log.Error("Disaster : 12V AUX and/or PWROK test failed");
                         Log.Error(ex.Message);
@@ -477,7 +477,7 @@ namespace _ATX1
                     catch (Exception ex)
                     {
                         powerOffCRPS();
-                        Bin = 10640208;
+                        Bin = 10640202;
                         Log.Error("Disaster : 12V CPU/12VO/PCIE connected to BPD Fan Header failed");
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
@@ -558,7 +558,7 @@ namespace _ATX1
                     catch (Exception ex)
                     {
                         powerOffCRPS();
-                        Bin = 10640208;
+                        Bin = 10640207;
                         Log.Error("Disaster : 12V CPU/12VO/PCIE connected to BPD Fan Header failed");
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
@@ -638,7 +638,7 @@ namespace _ATX1
                     catch (Exception ex)
                     {
                         powerOffCRPS();
-                        Bin = 10640209;
+                        Bin = 10640203;
                         Log.Error("Disaster : External Fan Tach Reading failed.");
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
@@ -760,7 +760,7 @@ namespace _ATX1
                     {
                         AardvarkApi.aa_close(handle);
                         FT.pdb1.powerOffCRPS();
-                        Bin = 10640210;
+                        Bin = 10640204;
                         Log.Error("Disaster: PMBUS Test Failed.");
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
