@@ -70,20 +70,20 @@ ATX1.exe <test_name>
 
 ## Recent Changes
 
-Latest 10 commits pulled from this repository:
+Latest 10 commits on `master`:
 
 | Commit | Date | Summary |
 |--------|------|---------|
+| `d24cb30` | 2026-09-07 | Update failure bin assignments |
+| `489ed69` | 2026-09-04 | Add POR GPIO config test logging |
+| `3cc85d8` | 2026-09-04 | Simplify MCP2210 GPIO connection flow |
+| `dc79a1a` | 2026-08-27 | Remove unused DevIO connection helper |
+| `07dd498` | 2026-08-27 | Update MCP2210 VID/PID connection handling |
+| `d78c255` | 2026-08-27 | Improve ATX1 GPIO error handling |
+| `90d194f` | 2026-08-25 | Restart USB after CRPS power off |
+| `8ae3074` | 2026-08-25 | Update MCP2210 device configuration |
+| `977fff8` | 2026-08-20 | Refresh README recent changes |
 | `ebbb4e7` | 2026-08-20 | Update ATX1 functional test logic |
-| `a410d12` | 2026-08-18 | Update README with recent changes |
-| `09bba98` | 2026-08-18 | Update pdb1 |
-| `7e0eec1` | 2026-07-30 | Removed `loop_ft` since it is not needed |
-| `3c15a5d` | 2026-07-30 | Add `.gitattributes` |
-| `7bfd4c8` | 2026-06-12 | Rename `pdb1ft()` to `atx1ft()` in `pdb1.cs` and update callers in `Program.cs` |
-| `2cbb627` | 2026-06-12 | Simplify 12V DVM test: remove 20V channels and branch logic in `pdb1.cs` |
-| `3e01549` | 2026-06-12 | Remove 20V test region from FT; fix PID to `0x0BE3`; update test labels |
-| `d5e2cc0` | 2026-06-12 | Remove `read_20V` method from `pdb1.cs` |
-| `491267c` | 2026-06-12 | Rename `20v_12v` case to `12vtest`; clean up TODO comments; update test labels |
 
 ---
 
@@ -117,8 +117,20 @@ Key fields stored in the BLT:
 |-----|---------|
 | `1000000` | PASS |
 | `10649999` | Unknown failure (default) |
-| `106401xx` | BLT / VID-PID failures |
-| `106402xx` | Power rail / GPIO / PMBus failures |
+| `10640101` | Read BLT failure |
+| `10640102` | Write BLT failure |
+| `10640103` | POR GPIO configuration or VID/PID programming failure in full FT flow |
+| `10640104` | Standalone VID/PID programming failure |
+| `10640201` | 12V AUX / PWR_OK DVM failure |
+| `10640202` | 12V CPU / 12VO / PCIe rail DVM failure or PS_ON disable failure |
+| `10640203` | Standalone external fan tach failure |
+| `10640204` | PMBus communication failure |
+| `10640205` | GPIO-controlled 12V AUX enable failure |
+| `10640206` | GPIO-controlled 12V AUX disable failure or standalone BPD fan header rail failure |
+| `10640207` | Full FT 12V AUX / PWR_OK failure |
+| `10640208` | Full FT 12V CPU / 12VO connector failure |
+| `10640209` | Full FT fan tach failure |
+| `10640210` | Full FT GPIO5 PWR_OK read failure |
 
 ---
 
@@ -139,11 +151,17 @@ Key fields stored in the BLT:
 
 ## Build
 
-Open `ATX1.sln` in **Visual Studio 2026+** and build in `Release|x64`.
+Open `ATX1.sln` in **Visual Studio 2026+** and build the solution in `Release|x64`.
+
+From a Developer PowerShell or Developer Command Prompt with MSBuild on `PATH`:
 
 ```
 msbuild ATX1.sln /p:Configuration=Release /p:Platform=x64
 ```
+
+The solution includes projects targeting both **.NET Framework 4.7.2** and **.NET Framework 3.5**. Make sure the matching .NET Framework developer/targeting packs are installed on the build machine.
+
+Before running station tests, confirm the external DLLs and executables listed above are present beside the application or in the required `C:\STHI\ATX1` station folders.
 
 ---
 
