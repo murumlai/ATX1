@@ -291,9 +291,9 @@ namespace _ATX1
                     obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
                     obj.StartDut();
 
-                    obj.StartTest("Power OK, 5V_STBY and 12V Aux Test");
+                    obj.StartTest("Power OK, 5V STBY and 12V Aux Test");
 
-                    Log.Info("Starting DVM test for 12V Aux, 5V_STBY and PWR_OK Signals >> Connected to 2x2 Connectors & J1J2");
+                    Log.Info("Starting DVM test for 12V Aux, 5V_STBY and PWR_OK Signals >> Connected to 2x2 Connectors and J1J2");
 
                     try
                     {
