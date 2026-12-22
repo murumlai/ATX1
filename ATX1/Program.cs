@@ -592,9 +592,19 @@ namespace _ATX1
                                     if (double.TryParse(match.Value, out double number))
                                     {
                                         //Log.Info(number.ToString());
-                                        if (number < 153 || number > 207) //367 - > 2200 RPM for 2 pole fan. 367 Hz = 2200 RPM
+                                        //if (number < 153 || number > 207) //367 - > 2200 RPM for 2 pole fan. 367 Hz = 2200 RPM
+                                        //{
+                                        //    throw new Exception("Fan frequency is out of 153 - 207 Hz expected operating range..");
+                                        //}
+                                        //else
+                                        //{
+                                        //    Log.Info("External fan frequency is : " + number.ToString() + " Hz.");
+                                        //}
+
+                                        // Sanyo Denki San Ace 60 (9G0612P4S001): measured 444.30 Hz via gpio1_sample.exe (±15%: 378 - 511 Hz)
+                                        if (number < 378 || number > 511)
                                         {
-                                            throw new Exception("Fan frequency is out of 153 - 207 Hz expected operating range..");
+                                            throw new Exception("Fan frequency is out of 378 - 511 Hz expected operating range..");
                                         }
                                         else
                                         {
