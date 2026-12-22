@@ -55,15 +55,17 @@ namespace MCP2210 {
 
             HidStream stream;
             if (_device.TryOpen(out stream)) {
-                // get the command with report id
-                byte[] cmdBytesWithReportId = CreatePacketWithReportId(data);
+                using (stream) {
+                    // get the command with report id
+                    byte[] cmdBytesWithReportId = CreatePacketWithReportId(data);
 
-                // get reply without report id
-                stream.Write(cmdBytesWithReportId);
-                byte[] usbReplyBytesWithReportId = stream.Read();
-                byte[] usbReplyBytes = RemoveReportIdFromPacket(usbReplyBytesWithReportId);
-                
-                return usbReplyBytes;
+                    // get reply without report id
+                    stream.Write(cmdBytesWithReportId);
+                    byte[] usbReplyBytesWithReportId = stream.Read();
+                    byte[] usbReplyBytes = RemoveReportIdFromPacket(usbReplyBytesWithReportId);
+
+                    return usbReplyBytes;
+                }
             }
             return null;
         }
@@ -71,16 +73,18 @@ namespace MCP2210 {
         public void Open() {
             HidDeviceLoader loader = new HidDeviceLoader();
             _device = loader.GetDeviceOrDefault(Constants.vidIntel, Constants.pidIntel);
-                       
 
-            if (_device == null) 
+            if (_device == null)
             {
                 _device = loader.GetDeviceOrDefault(Constants.VendorId, Constants.ProductId);
 
                 if (_device == null)
                     throw new DeviceNotFoundException();
             }
-            _device.Open();
+
+            using (_device.Open()) {
+                // Verify the HID device can be opened, then release the handle immediately.
+            }
         }
     }
 }

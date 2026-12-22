@@ -574,33 +574,37 @@ namespace FT
                     output += currentLine;
 
                 }
-                string targetDeviceId = @"USB\VID_04D8&PID_00DE"; // default Microchip devices VID/PID
-                string[] lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                string[] targetDeviceIds = new[]
+                {
+                    @"USB\VID_8087&PID_0BE3", // Intel POR VID/PID
+                    @"USB\VID_04D8&PID_00DE"  // default Microchip devices VID/PID
+                };
+                string[] lines = (output ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                 bool found = false;
 
                 foreach (string line in lines)
                 {
-                    if (line.Contains(targetDeviceId))
+                    string matchedId = targetDeviceIds.FirstOrDefault(id => line.IndexOf(id, StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (matchedId != null)
                     {
-                        //Log.Info($"{line}");
-                       // Log.Info("found the line");
-                        int index = line.IndexOf(targetDeviceId);
-                       // Log.Info($"index : {index}");
+                        int index = line.IndexOf(matchedId, StringComparison.OrdinalIgnoreCase);
 
-                        string lineOut = line.Substring(index, index + 150);
                         string startMarker = "Location  :";
                         string endMarker = "DriverKey";
-                        int start = lineOut.IndexOf(startMarker);
-                        if (start == -1) Log.Error(string.Empty);
+                        int start = line.IndexOf(startMarker, index, StringComparison.Ordinal);
+                        if (start == -1)
+                        {
+                            Log.Error("Could not find Location marker in RestartUsbPort output.");
+                            continue;
+                        }
 
                         start += startMarker.Length;
-                        int end = lineOut.IndexOf(endMarker, start);
-                        if (end == -1) end = lineOut.Length;
+                        int end = line.IndexOf(endMarker, start, StringComparison.Ordinal);
+                        if (end == -1) end = line.Length;
 
-                        //Log.Info(lineOut.Substring(start, end - start).Trim());
-                        port = lineOut.Substring(start, end - start).Trim();
-                        //Log.Info(line.Substring(349,800));
+                        port = line.Substring(start, end - start).Trim();
                         found = true;
+                        break;
                     }
                 }
 
@@ -674,40 +678,24 @@ namespace FT
             int Bin = 0;// ituff bin
 
             #region VID/PID prog
-            // Checking whether the board has POR VID/PID. if not, program it
-            uint mcp2210_VID = 0x04D8; // VID for Microchip Technology Inc. 0x04D8
-            uint mcp2210_PID = 0x00DE; // PID for MCP2210 0X00DE
-
-            IUsbToSpiDevice device = new UsbToSpiDevice();
-            device.Connect();
-
-            bool isConnected = false; // Connection status variable for MCP2210
-
-            DevIO UsbSpi = new DevIO(mcp2210_VID, mcp2210_PID);
-            bool porVidPid = true;
-
-            isConnected = UsbSpi.Settings.GetConnectionStatus();
-
-            if (!isConnected)
-            {
-                UsbSpi = new DevIO(0x8087, 0x0BE3); 
-                isConnected = UsbSpi.Settings.GetConnectionStatus();
-                porVidPid = false;
-                Log.Info("Board has correct POR VID/PID. Wont be re-programmed.");
-
-                if (!isConnected)
-                    throw new Exception("Device not connected with either 048d/00de or 8087/0BE3."); 
-            }
-
             try
             {
-                if (porVidPid)
+                // Checking whether the board has POR VID/PID. if not, program it
+                IUsbToSpiDevice device = new UsbToSpiDevice();
+                device.Connect();
+
+                INonVolatileRam vram = device.NonVolatileRam;
+                UsbKeyPowerSettings current = vram.ReadUsbSettings();
+
+                if (current.VID == 0x8087 && current.PID == 0x0BE3)
                 {
-                    Log.Info("Board needs VID/PID programming ...");
+                    Log.Info("Board has correct POR VID/PID. Wont be re-programmed.");
+                }
+                else
+                {
+                    Log.Info($"Board has VID/PID 0x{current.VID:X4}/0x{current.PID:X4} and needs VID/PID programming ...");
 
-                    INonVolatileRam vram = device.NonVolatileRam;
-
-                    Log.Info("Programming POR Intel VID/PID : 8087/0BE3"); 
+                    Log.Info("Programming POR Intel VID/PID : 8087/0BE3");
                     UsbKeyPowerSettings keypower1 = new UsbKeyPowerSettings();
 
                     keypower1.RemoteWakeUpCapable = false;
@@ -720,7 +708,6 @@ namespace FT
                     Thread.Sleep(1000);
 
                     restartUSB(findMPDUPort());//automated for finding the usb port
-
                 }
 
             }
