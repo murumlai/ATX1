@@ -291,9 +291,9 @@ namespace _ATX1
                     obj.LoadBinList("C:\\STHI\\ATX1\\binlist.xml");
                     obj.StartDut();
 
-                    obj.StartTest("Power OK and 12V Aux Test");
+                    obj.StartTest("Power OK, 5V_STBY and 12V Aux Test");
 
-                    Log.Info("Starting DVM test for 12V Aux and PWR_OK Signals >> Connected to 2x2 Connectors");
+                    Log.Info("Starting DVM test for 12V Aux, 5V_STBY and PWR_OK Signals >> Connected to 2x2 Connectors & J1J2");
 
                     try
                     {
@@ -313,7 +313,7 @@ namespace _ATX1
                     ADMMapping = new DIOState[6] { DIOState.LOW, DIOState.LOW, DIOState.LOW,
                                                       DIOState.LOW,DIOState.LOW,DIOState.LOW};
 
-                    auxChannels = new string[5] { "0", "1", "2", "3", "4" }; // 0,1,2 = 12V | 3 = 3.3 | 4 = PWR_OK
+                    auxChannels = new string[6] { "0", "1", "2", "3", "4", "7" }; // 0,1,2 = 12V | 3 = 3.3 | 4 = PWR_OK | 7 = 5V STBY
 
                     FT.pdb1.SetUpWCF();
 
@@ -355,6 +355,15 @@ namespace _ATX1
                                     throw new Exception($"DVM for channel 3 failed." + " Expected : " + expected + " Current -> " + DVM);
                                 }
                             }
+                            else if (index == 5) // 5V STBY
+                            {
+                                expected = 5.0;
+                                tolerance = 0.5;
+                                if (DVM > expected + tolerance || DVM < expected - tolerance)
+                                {
+                                    throw new Exception($"DVM for channel 7 failed." + " Expected : " + expected + " Current -> " + DVM);
+                                }
+                            }
                             else // 12V Aux  + 12 + 12 from PMBUS connector
                             {
                                 expected = 12.0;
@@ -367,7 +376,7 @@ namespace _ATX1
 
                             }
                         }
-                        Log.Info("sukses3 : Power_OK, 12V (PMBUS) and 12 Aux voltage rail test completed.");
+                        Log.Info("sukses3 : Power_OK, 5V_STBY, 12V (PMBUS) and 12 Aux voltage rail test completed.");
                         obj.EndTest(true);
 
                         obj.SetDutResult(PassBin);
@@ -379,7 +388,7 @@ namespace _ATX1
                         powerOffCRPS();
                         Bin = 10640206;
                         Log.Info("\n");
-                        Log.Error("Disaster : 12V AUX and/or PWROK test failed");
+                        Log.Error("Disaster : 12V AUX, 5V_STBY and/or PWROK test failed");
                         Log.Error(ex.Message);
                         obj.SetDutResult(Bin);
                         obj.EndDut();
